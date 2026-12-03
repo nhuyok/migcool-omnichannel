@@ -1,0 +1,30 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Python / Django
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+staticfiles/
+db.sqlite3
+db.sqlite3-wal
+db.sqlite3-shm
+db.sqlite3-journal
+.pytest_cache/
+.coverage
+
+# Frontend (React / Vite)
+migcool-frontend/node_modules/
+migcool-frontend/dist/
+
+# IDE, OS & Agent metadata
+.idea/
+.vscode/
+.agents/
+*.log
+.DS_Store
+Thumbs.db

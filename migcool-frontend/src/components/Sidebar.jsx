@@ -3,7 +3,6 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
-  Plus,
   Settings,
   Ticket,
   Users,
@@ -68,16 +67,6 @@ function Sidebar({ isCollapsed, onToggle }) {
       </div>
 
       <nav className="sidebar-nav">
-        <button
-          className="sidebar-create-button"
-          type="button"
-          onClick={() => navigate("/tickets", { state: { openCreate: true } })}
-          title={isCollapsed ? "Tạo Ticket" : undefined}
-        >
-          <Plus size={18} />
-          {!isCollapsed && <span className="nav-link-label">Tạo Ticket</span>}
-        </button>
-
         {mainItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}

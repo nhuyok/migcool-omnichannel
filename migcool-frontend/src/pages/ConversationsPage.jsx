@@ -22,6 +22,43 @@ function getTicketStatusBadge(status) {
   }
 }
 
+function getUrgencyBadge(urgency) {
+  switch ((urgency || "medium").toLowerCase()) {
+    case "critical":
+      return {
+        label: "Khẩn cấp",
+        icon: "fa-solid fa-fire",
+        color: "#EF4444",
+        bg: "rgba(239, 68, 68, 0.14)",
+        border: "rgba(239, 68, 68, 0.3)",
+      };
+    case "high":
+      return {
+        label: "Cao",
+        icon: "fa-solid fa-arrow-up",
+        color: "#F97316",
+        bg: "rgba(249, 115, 22, 0.14)",
+        border: "rgba(249, 115, 22, 0.3)",
+      };
+    case "low":
+      return {
+        label: "Thấp",
+        icon: "fa-solid fa-arrow-down",
+        color: "#10B981",
+        bg: "rgba(16, 185, 129, 0.14)",
+        border: "rgba(16, 185, 129, 0.28)",
+      };
+    default:
+      return {
+        label: "Trung bình",
+        icon: "fa-solid fa-minus",
+        color: "#3B82F6",
+        bg: "rgba(59, 130, 246, 0.12)",
+        border: "rgba(59, 130, 246, 0.26)",
+      };
+  }
+}
+
 function normalizeSentimentKey(val) {
   const s = (val || "").toLowerCase();
   if (s.includes("tiêu cực") || s.includes("negative")) return "negative";
@@ -338,6 +375,7 @@ function ConversationsPage() {
             latestAiIntent: t.latest_ai_intent || "",
             latestAiSentiment: t.latest_ai_sentiment || "",
             latestAiSubIntent: t.latest_ai_sub_intent || "",
+            latestAiUrgency: t.latest_ai_urgency || t.priority || "medium",
           };
         })
         .sort((a, b) => {
@@ -1025,6 +1063,34 @@ function ConversationsPage() {
                     </span>
                     <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                       {(() => {
+                        const urgKey = (cv.latestAiUrgency || cv.ticketPriority || "medium").toLowerCase();
+                        const isPending = cv.ticketStatus !== "closed" && cv.ticketStatus !== "resolved";
+                        if (isPending && (urgKey === "critical" || urgKey === "high")) {
+                          const urg = getUrgencyBadge(urgKey);
+                          return (
+                            <span
+                              title={`Mức độ ưu tiên: ${urg.label}`}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "3px",
+                                fontSize: ".6rem",
+                                padding: "2px 6px",
+                                borderRadius: "999px",
+                                fontWeight: 700,
+                                background: urg.bg,
+                                color: urg.color,
+                                border: `1px solid ${urg.border}`,
+                              }}
+                            >
+                              <i className={urg.icon} style={{ fontSize: ".56rem" }} />
+                              {urg.label}
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
+                      {(() => {
                         const st = getTicketStatusBadge(cv.ticketStatus);
                         return (
                           <span
@@ -1055,7 +1121,7 @@ function ConversationsPage() {
             </div>
             <div style={{ fontSize: ".95rem", fontWeight: 600, color: "var(--text)" }}>Chọn một hội thoại để xử lý</div>
             <p style={{ fontSize: ".78rem", color: "var(--text-dim)", maxWidth: "340px", textAlign: "center", lineHeight: 1.5 }}>
-              Hệ thống tự động gom tin nhắn từ Facebook, Zalo, TikTok Shop và hiển thị gợi ý trả lời từ AI Copilot.
+              Hệ thống tự động gom tin nhắn từ Facebook, Instagram, Shopee và Telegram kèm gợi ý trả lời từ Trợ lý AI.
             </p>
           </div>
         ) : (
@@ -1150,6 +1216,31 @@ function ConversationsPage() {
                         😐 Trung tính{trendText ? <span style={{ opacity: 0.85, fontSize: ".68rem" }}>({trendText})</span> : null}
                       </span>
                     )}
+
+                    {/* 2b. Mức độ khẩn cấp (Urgency) */}
+                    {(() => {
+                      const urg = getUrgencyBadge(aiAnalysis?.urgency || curConvoData.latestAiUrgency || curConvoData.ticketPriority);
+                      return (
+                        <span
+                          title={`Mức độ khẩn cấp do AI đánh giá: ${urg.label}`}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "5px",
+                            fontSize: ".72rem",
+                            padding: "4px 9px",
+                            borderRadius: "999px",
+                            fontWeight: 700,
+                            background: urg.bg,
+                            color: urg.color,
+                            border: `1px solid ${urg.border}`,
+                          }}
+                        >
+                          <i className={urg.icon} style={{ fontSize: ".66rem" }} />
+                          {urg.label}
+                        </span>
+                      );
+                    })()}
 
                     {/* 3. Đổi trạng thái Ticket */}
                     <button

@@ -17,6 +17,43 @@ function getPlatformMeta(p) {
   }
 }
 
+function getUrgencyMeta(u) {
+  switch ((u || "medium").toLowerCase()) {
+    case "critical":
+      return {
+        label: "Khẩn cấp",
+        icon: "fa-solid fa-fire",
+        color: "#EF4444",
+        bg: "rgba(239, 68, 68, 0.14)",
+        border: "rgba(239, 68, 68, 0.3)",
+      };
+    case "high":
+      return {
+        label: "Cao",
+        icon: "fa-solid fa-arrow-up",
+        color: "#F97316",
+        bg: "rgba(249, 115, 22, 0.14)",
+        border: "rgba(249, 115, 22, 0.3)",
+      };
+    case "low":
+      return {
+        label: "Thấp",
+        icon: "fa-solid fa-arrow-down",
+        color: "#10B981",
+        bg: "rgba(16, 185, 129, 0.14)",
+        border: "rgba(16, 185, 129, 0.28)",
+      };
+    default:
+      return {
+        label: "Trung bình",
+        icon: "fa-solid fa-minus",
+        color: "#3B82F6",
+        bg: "rgba(59, 130, 246, 0.12)",
+        border: "rgba(59, 130, 246, 0.26)",
+      };
+  }
+}
+
 function TicketsPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -159,6 +196,9 @@ function TicketsPage() {
                     Phân loại AI
                   </th>
                   <th style={{ padding: "12px 16px", color: "var(--text-dim)", fontSize: ".68rem", textTransform: "uppercase", letterSpacing: ".05em", fontWeight: 600 }}>
+                    Mức độ
+                  </th>
+                  <th style={{ padding: "12px 16px", color: "var(--text-dim)", fontSize: ".68rem", textTransform: "uppercase", letterSpacing: ".05em", fontWeight: 600 }}>
                     Trạng thái
                   </th>
                   <th style={{ padding: "12px 18px", color: "var(--text-dim)", fontSize: ".68rem", textTransform: "uppercase", letterSpacing: ".05em", fontWeight: 600 }}>
@@ -222,6 +262,30 @@ function TicketsPage() {
                             </span>
                           )}
                         </div>
+                      </td>
+                      <td style={{ padding: "14px 16px", whiteSpace: "nowrap" }}>
+                        {(() => {
+                          const urg = getUrgencyMeta(t.latest_ai_urgency || t.priority);
+                          return (
+                            <span
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                                background: urg.bg,
+                                color: urg.color,
+                                border: `1px solid ${urg.border}`,
+                                padding: "2px 8px",
+                                borderRadius: "999px",
+                                fontWeight: 700,
+                                fontSize: ".7rem",
+                              }}
+                            >
+                              <i className={urg.icon} style={{ fontSize: ".64rem" }} />
+                              {urg.label}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td style={{ padding: "14px 16px" }}>
                         <span className={`pill ${stClass}`}>{stLabel}</span>

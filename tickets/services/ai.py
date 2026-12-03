@@ -508,7 +508,11 @@ VÍ DỤ CHUẨN:
 4. sentiment_score: số thực từ -1.0 (rất tiêu cực) đến 1.0 (rất tích cực).
 5. sentiment_trend: CHỈ CHỌN 1 TRONG 4 GIÁ TRỊ: "escalating", "de-escalating", "recovered", "stable".
 6. reason: 1 câu tiếng Việt ngắn gọn (tối đa 22 từ) mô tả chính xác diễn biến đến thời điểm HIỆN TẠI.
-7. urgency: "critical", "high", "medium", hoặc "low".
+7. urgency: BẮT BUỘC phân tầng chặt chẽ theo 4 mức:
+   - "critical": Khiếu nại sự cố nặng (hàng lỗi/rách/giao sai/thiếu hàng/đòi hoàn tiền) HOẶC khách chửi bới, đe dọa, bức xúc gay gắt (sentiment = "Tiêu cực").
+   - "high": Khách phàn nàn giao chậm/sốt ruột (sentiment = "Tiêu cực") HOẶC phản ánh sự cố/đổi trả nhưng giữ thái độ bình tĩnh (predicted_intent = "Khiếu nại", sentiment = "Trung tính").
+   - "medium": Hỏi tư vấn sản phẩm, giá, size hoặc tra cứu tiến độ đơn hàng bình thường (sentiment = "Trung tính").
+   - "low": Khách hài lòng, cảm ơn, khen ngợi hoặc đã dịu lại/chấp nhận phương án hỗ trợ (sentiment = "Tích cực").
 8. suggested_replies: Mảng GỒM ĐÚNG 3 câu trả lời gợi ý CSKH Migcool bằng tiếng Việt, bám sát ĐÚNG nội dung tin nhắn gần nhất của khách (KHÔNG dùng câu chung chung), với 3 phong cách khác nhau để nhân viên chọn:
    - Câu 1: Ngắn gọn, thân thiện, đi thẳng vào ý khách vừa nhắn.
    - Câu 2: Chi tiết hơn, chủ động cam kết / cung cấp bước hỗ trợ tiếp theo rõ ràng.

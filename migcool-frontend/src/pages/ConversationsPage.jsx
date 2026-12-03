@@ -292,6 +292,7 @@ function ConversationsPage() {
   const [platformFilter, setPlatformFilter] = useState(searchParams.get("platform") || "all");
   const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "all");
   const [intentFilter, setIntentFilter] = useState(searchParams.get("intent") || "all");
+  const [urgencyFilter, setUrgencyFilter] = useState(searchParams.get("urgency") || "all");
   const [sentimentFilter, setSentimentFilter] = useState(searchParams.get("sentiment") || "all");
   const [searchQuery, setSearchQuery] = useState("");
   const [curConvoId, setCurConvoId] = useState(() => {
@@ -328,11 +329,13 @@ function ConversationsPage() {
     const p = searchParams.get("platform");
     const st = searchParams.get("status");
     const it = searchParams.get("intent");
+    const ur = searchParams.get("urgency");
     const se = searchParams.get("sentiment");
     const cid = searchParams.get("convo");
     if (p) setPlatformFilter(p.toLowerCase());
     if (st) setStatusFilter(st.toLowerCase());
     if (it) setIntentFilter(it.toLowerCase());
+    if (ur) setUrgencyFilter(ur.toLowerCase());
     if (se) setSentimentFilter(se.toLowerCase());
     if (cid) setCurConvoId(Number(cid));
   }, [searchParams]);
@@ -635,6 +638,12 @@ function ConversationsPage() {
       if (intentKey !== intentFilter) return false;
     }
 
+    // 3b. Lọc mức độ khẩn cấp (Khẩn cấp / Cao / Trung bình / Thấp)
+    if (urgencyFilter !== "all") {
+      const urgKey = (cv.latestAiUrgency || cv.ticketPriority || "medium").toLowerCase();
+      if (urgKey !== urgencyFilter) return false;
+    }
+
     // 4. Lọc cảm xúc AI (Tiêu cực / Trung tính / Tích cực)
     if (sentimentFilter !== "all") {
       const sentKey = normalizeSentimentKey(cv.latestAiSentiment);
@@ -658,6 +667,7 @@ function ConversationsPage() {
     platformFilter !== "all" ||
     statusFilter !== "all" ||
     intentFilter !== "all" ||
+    urgencyFilter !== "all" ||
     sentimentFilter !== "all" ||
     Boolean(searchQuery.trim());
 
@@ -674,6 +684,7 @@ function ConversationsPage() {
     setPlatformFilter("all");
     setStatusFilter("all");
     setIntentFilter("all");
+    setUrgencyFilter("all");
     setSentimentFilter("all");
     setSearchQuery("");
     setSearchParams({});
@@ -889,23 +900,31 @@ function ConversationsPage() {
             flexShrink: 0,
           }}
         >
-          {/* Hàng 1: Nút lọc Khiếu nại / Tư vấn */}
-          <div style={{ display: "flex", gap: "5px", alignItems: "center" }}>
-            {[
-              { id: "all", label: "Tất cả" },
-              { id: "complaint", icon: "fa-solid fa-triangle-exclamation", color: "#EF4444", label: "Khiếu nại" },
-              { id: "consultation", icon: "fa-solid fa-headset", color: "#38BDF8", label: "Tư vấn" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                className={`ftab ${intentFilter === tab.id ? "active" : ""}`}
-                onClick={() => setIntentFilter(tab.id)}
-                style={{ flex: 1, justifyContent: "center" }}
-              >
-                {tab.icon && <i className={tab.icon} style={{ color: tab.color }} />}
-                {tab.label}
-              </button>
-            ))}
+          {/* Hàng 1: 2 Dropdown Phân loại AI (Khiếu nại/Tư vấn) & Mức độ khẩn cấp */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+            <IconDropdown
+              ariaLabel="Lọc theo phân loại AI"
+              value={intentFilter}
+              onChange={setIntentFilter}
+              options={[
+                { value: "all", label: "Phân loại", icon: "fa-solid fa-tags", color: "#94A3B8" },
+                { value: "complaint", label: "Khiếu nại", icon: "fa-solid fa-triangle-exclamation", color: "#EF4444" },
+                { value: "consultation", label: "Tư vấn", icon: "fa-solid fa-headset", color: "#38BDF8" },
+              ]}
+            />
+
+            <IconDropdown
+              ariaLabel="Lọc theo mức độ khẩn cấp"
+              value={urgencyFilter}
+              onChange={setUrgencyFilter}
+              options={[
+                { value: "all", label: "Mức độ", icon: "fa-solid fa-gauge-high", color: "#94A3B8" },
+                { value: "critical", label: "Khẩn cấp", icon: "fa-solid fa-fire", color: "#EF4444" },
+                { value: "high", label: "Cao", icon: "fa-solid fa-arrow-up", color: "#F97316" },
+                { value: "medium", label: "Trung bình", icon: "fa-solid fa-minus", color: "#3B82F6" },
+                { value: "low", label: "Thấp", icon: "fa-solid fa-arrow-down", color: "#10B981" },
+              ]}
+            />
           </div>
 
           {/* Hàng 2: 2 Dropdown có Icon thương hiệu & chấm màu trạng thái */}
